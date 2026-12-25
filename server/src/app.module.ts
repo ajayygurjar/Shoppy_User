@@ -6,10 +6,13 @@ import {
   AuthenticationModule,
 } from '@nestjs/authentication';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { AddressesModule } from './modules/addresses/addresses.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { RolesGuard } from './modules/auth/roles.guard.js';
+import { CartModule } from './modules/cart/cart.module.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { OrdersModule } from './modules/orders/orders.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
 import { StoreGuard } from './modules/stores/store.guard.js';
 
@@ -31,6 +34,9 @@ import { StoreGuard } from './modules/stores/store.guard.js';
     AuthModule,
     CategoriesModule,
     ProductsModule,
+    CartModule,
+    AddressesModule,
+    OrdersModule,
     HealthModule,
   ],
   providers: [

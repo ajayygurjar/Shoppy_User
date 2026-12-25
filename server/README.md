@@ -75,3 +75,34 @@ It returns `{ items, nextCursor }`. Send `nextCursor` back as `cursor` to get
 the next page.
 
 Prices are in paise, so 1599 rupees is `159900`.
+
+## Cart, addresses and orders
+
+All of these need a logged in user.
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/cart` | cart items with the total |
+| `PUT /api/cart/items/:productId` | set the quantity of a product |
+| `DELETE /api/cart/items/:productId` | remove a product |
+| `DELETE /api/cart` | empty the cart |
+| `GET /api/addresses` | saved addresses |
+| `POST /api/addresses` | add an address |
+| `DELETE /api/addresses/:id` | delete an address |
+| `POST /api/orders` | place an order from the cart |
+| `GET /api/orders` | my orders |
+| `GET /api/orders/:id` | one of my orders |
+| `POST /api/orders/:id/cancel` | cancel my order |
+| `GET /api/admin/orders` | all orders of the store (store admin) |
+| `PATCH /api/admin/orders/:id/status` | move an order forward (store admin) |
+
+How an order is placed:
+
+- the total is worked out on the server from the product prices
+- stock is taken inside one database transaction, and only if enough is left
+- title, price and image are copied onto the order so old orders never change
+- send an `Idempotency-Key` header and a repeated request returns the same order
+- cancelling an order puts the stock back
+
+Order status moves one way: `PLACED -> PROCESSING -> SHIPPED -> DELIVERED`.
+An order can be cancelled until it is shipped.
