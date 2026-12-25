@@ -1,6 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { isDuplicateError } from '../../utils/prisma-errors.js';
 import type { AuthUser } from './user.types.js';
 
 const safeFields = {
@@ -38,10 +38,7 @@ export class UsersService {
         select: safeFields,
       });
     } catch (error) {
-      const isDuplicate =
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002';
-      if (isDuplicate) {
+      if (isDuplicateError(error)) {
         throw new ConflictException('Email is already registered');
       }
       throw error;

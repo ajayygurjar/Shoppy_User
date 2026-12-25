@@ -8,7 +8,9 @@ import {
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { RolesGuard } from './modules/auth/roles.guard.js';
+import { CategoriesModule } from './modules/categories/categories.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { ProductsModule } from './modules/products/products.module.js';
 import { StoreGuard } from './modules/stores/store.guard.js';
 
 @Module({
@@ -27,6 +29,8 @@ import { StoreGuard } from './modules/stores/store.guard.js';
     }),
     PrismaModule,
     AuthModule,
+    CategoriesModule,
+    ProductsModule,
     HealthModule,
   ],
   providers: [

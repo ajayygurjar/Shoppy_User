@@ -55,3 +55,23 @@ Demo logins created by the seed (local development only):
 
 - admin@shoppy.test / admin12345
 - customer@shoppy.test / customer12345
+
+## Products and categories
+
+| Route | Who | What it does |
+| --- | --- | --- |
+| `GET /api/categories` | anyone | categories with a product count |
+| `POST /api/categories` | store admin | add a category |
+| `PATCH /api/categories/:id` | store admin | edit a category |
+| `DELETE /api/categories/:id` | store admin | delete an empty category |
+| `GET /api/products` | anyone | list products |
+| `GET /api/products/:id` | anyone | one product |
+| `POST /api/products` | store admin | add a product |
+| `PATCH /api/products/:id` | store admin | edit a product |
+| `DELETE /api/products/:id` | store admin | delete a product |
+
+`GET /api/products` takes `category` (slug), `search`, `limit` and `cursor`.
+It returns `{ items, nextCursor }`. Send `nextCursor` back as `cursor` to get
+the next page.
+
+Prices are in paise, so 1599 rupees is `159900`.

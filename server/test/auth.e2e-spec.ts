@@ -1,11 +1,8 @@
-import { Test } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
-import { PasswordHasher } from '@nestjs/authentication';
-import cookieParser from 'cookie-parser';
+import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { createTestApp } from './test-app.js';
 
 describe('auth', () => {
   let app: INestApplication<App>;
@@ -15,16 +12,7 @@ describe('auth', () => {
   const password = 'secret-password';
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      // cheaper hashing so the tests run fast
-      .overrideProvider(PasswordHasher)
-      .useValue(new PasswordHasher({ logN: 10 }))
-      .compile();
-
-    app = moduleRef.createNestApplication();
-    app.use(cookieParser());
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
-    await app.init();
+    app = await createTestApp();
 
     prisma = app.get(PrismaService);
     await prisma.store.upsert({
