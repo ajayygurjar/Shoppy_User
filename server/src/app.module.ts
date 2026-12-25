@@ -14,6 +14,7 @@ import { CategoriesModule } from './modules/categories/categories.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
+import { StoresModule } from './modules/stores/stores.module.js';
 import { StoreGuard } from './modules/stores/store.guard.js';
 
 @Module({
@@ -37,6 +38,7 @@ import { StoreGuard } from './modules/stores/store.guard.js';
     CartModule,
     AddressesModule,
     OrdersModule,
+    StoresModule,
     HealthModule,
   ],
   providers: [

@@ -3,6 +3,7 @@ import { Modal } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { clearAuthError, closeAuthModal, signIn } from "../../store/authSlice";
+import { selectStore } from "../../store/catalogSlice";
 import { isAdmin } from "../../utils/roles";
 
 // One form for both logging in and creating an account.
@@ -10,6 +11,7 @@ import { isAdmin } from "../../utils/roles";
 const AuthModal = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const store = useSelector(selectStore);
   const { isAuthModalOpen, isLoading, error } = useSelector((state) => state.auth);
 
   const [mode, setMode] = useState("login");
@@ -84,7 +86,7 @@ const AuthModal = () => {
         </form>
 
         <p className="auth-switch">
-          {isLogin ? "New to Shoppy?" : "Already have an account?"}{" "}
+          {isLogin ? `New to ${store.name}?` : "Already have an account?"}{" "}
           <button type="button" className="link-button" onClick={switchMode}>
             {isLogin ? "Create an account" : "Log in"}
           </button>

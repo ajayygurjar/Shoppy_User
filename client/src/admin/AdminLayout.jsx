@@ -46,11 +46,14 @@ const AdminLayout = () => {
     );
   }
 
+  const visibleLinks =
+    user.role === "SUPER_ADMIN" ? [...links, { to: "/admin/stores", label: "Stores" }] : links;
+
   return (
     <div className="page">
       <h1 className="section-title">Store admin</h1>
       <nav className="admin-tabs" aria-label="Admin sections">
-        {links.map((link) => (
+        {visibleLinks.map((link) => (
           <NavLink key={link.to} to={link.to}>
             {link.label}
           </NavLink>

@@ -1,5 +1,61 @@
 const amazon = 'https://m.media-amazon.com/images/I';
 
+// Two demo stores, to show that one server can run more than one shop.
+// Soundly is opened at http://soundly.localhost:5173 in development.
+export const stores = [
+  {
+    name: 'Shoppy',
+    slug: 'shoppy',
+    domain: null,
+    tagline:
+      'Headphones, earbuds, speakers and smart watches, delivered to your door.',
+    supportEmail: 'support@shoppy.test',
+    categories: [
+      'headphones',
+      'smart-watch',
+      'wireless-earbuds',
+      'bluetooth-speaker',
+      'wired-earphone',
+    ],
+    users: [
+      {
+        email: 'super@shoppy.test',
+        password: 'super12345',
+        name: 'Platform Owner',
+        role: 'SUPER_ADMIN',
+      },
+      {
+        email: 'admin@shoppy.test',
+        password: 'admin12345',
+        name: 'Store Admin',
+        role: 'STORE_ADMIN',
+      },
+      {
+        email: 'customer@shoppy.test',
+        password: 'customer12345',
+        name: 'Demo Customer',
+        role: 'CUSTOMER',
+      },
+    ],
+  },
+  {
+    name: 'Soundly',
+    slug: 'soundly',
+    domain: 'soundly.localhost',
+    tagline: 'Earbuds, headphones and speakers for people who love music.',
+    supportEmail: 'hello@soundly.test',
+    categories: ['headphones', 'wireless-earbuds', 'bluetooth-speaker'],
+    users: [
+      {
+        email: 'admin@soundly.test',
+        password: 'admin12345',
+        name: 'Soundly Admin',
+        role: 'STORE_ADMIN',
+      },
+    ],
+  },
+] as const;
+
 export const categories = [
   {
     name: 'Headphones',

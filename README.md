@@ -39,8 +39,14 @@ The storefront sends every `/api` request to the server through the Vite
 dev proxy, so there is nothing to configure for local work. To point it at
 another server, set `VITE_API_URL` in `client/.env`.
 
-The seed adds demo products and two demo logins. They are listed in
-`server/README.md` together with all the API routes.
+The seed adds two demo stores with products and demo logins. The logins
+are listed in `server/README.md` together with all the API routes.
+
+- Shoppy: http://localhost:5173
+- Soundly: http://soundly.localhost:5173
+
+Both are served by the same server and the same React build. The web
+address decides which store you see.
 
 ## How the storefront works
 
@@ -63,6 +69,9 @@ admin role is taken to `/admin` after login, where it can:
 - add, edit and delete categories
 - see every order of the store and move it forward: placed, processing,
   shipped, delivered, or cancel it
+
+The platform owner also gets a Stores page to see all stores and open a
+new one together with its first admin account.
 
 The role is checked on the server for every request. The check in the
 browser only decides which pages to show.

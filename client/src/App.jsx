@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import RootLayout from "./components/layout/RootLayout";
 import Loader from "./components/ui/Loader";
 import { restoreSession } from "./store/authSlice";
-import { fetchCategories } from "./store/catalogSlice";
+import { fetchCategories, fetchStore, selectStore } from "./store/catalogSlice";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const ProductsPage = lazy(() => import("./pages/ProductsPage"));
@@ -19,6 +19,7 @@ const AdminLayout = lazy(() => import("./admin/AdminLayout"));
 const AdminProductsPage = lazy(() => import("./admin/AdminProductsPage"));
 const AdminCategoriesPage = lazy(() => import("./admin/AdminCategoriesPage"));
 const AdminOrdersPage = lazy(() => import("./admin/AdminOrdersPage"));
+const AdminStoresPage = lazy(() => import("./admin/AdminStoresPage"));
 
 const router = createBrowserRouter([
   {
@@ -40,6 +41,7 @@ const router = createBrowserRouter([
           { path: "products", element: <AdminProductsPage /> },
           { path: "categories", element: <AdminCategoriesPage /> },
           { path: "orders", element: <AdminOrdersPage /> },
+          { path: "stores", element: <AdminStoresPage /> },
         ],
       },
     ],
@@ -48,11 +50,18 @@ const router = createBrowserRouter([
 
 function App() {
   const dispatch = useDispatch();
+  const storeName = useSelector(selectStore).name;
 
   useEffect(() => {
+    dispatch(fetchStore());
     dispatch(restoreSession());
     dispatch(fetchCategories());
   }, [dispatch]);
+
+  // the browser tab shows the name of the store being visited
+  useEffect(() => {
+    if (storeName) document.title = storeName;
+  }, [storeName]);
 
   return (
     <Suspense fallback={<Loader />}>

@@ -53,8 +53,12 @@ header the store from `DEFAULT_STORE` is used.
 
 Demo logins created by the seed (local development only):
 
-- admin@shoppy.test / admin12345
-- customer@shoppy.test / customer12345
+| Login | Password | Store | Role |
+| --- | --- | --- | --- |
+| super@shoppy.test | super12345 | Shoppy | platform owner |
+| admin@shoppy.test | admin12345 | Shoppy | store admin |
+| customer@shoppy.test | customer12345 | Shoppy | customer |
+| admin@soundly.test | admin12345 | Soundly | store admin |
 
 ## Products and categories
 
@@ -106,3 +110,28 @@ How an order is placed:
 
 Order status moves one way: `PLACED -> PROCESSING -> SHIPPED -> DELIVERED`.
 An order can be cancelled until it is shipped.
+
+## Stores
+
+One server runs many stores. Every product, category, user and order belongs
+to one store, and every query is limited to the store of the request.
+
+The store of a request is found in this order:
+
+1. the `x-store` header with the store slug, if the client sends one
+2. the web address the visitor opened, matched against the store domain
+3. the `DEFAULT_STORE` setting
+
+Behind a proxy the visited address is read from `x-forwarded-host`.
+
+A logged in user can only use the store the account belongs to. The
+platform owner (super admin) can work in every store.
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/store` | name and details of the current store (public) |
+| `GET /api/stores` | all stores (platform owner) |
+| `POST /api/stores` | open a store with its first admin (platform owner) |
+
+The seed makes two stores. In development Shoppy is on
+http://localhost:5173 and Soundly is on http://soundly.localhost:5173.

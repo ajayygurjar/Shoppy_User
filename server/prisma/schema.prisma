@@ -27,10 +27,14 @@ enum PaymentMethod {
 }
 
 model Store {
-  id        String   @id @default(uuid())
-  name      String
-  slug      String   @unique
-  createdAt DateTime @default(now())
+  id           String   @id @default(uuid())
+  name         String
+  slug         String   @unique
+  // the web address this store is served on, for example shop.example.com
+  domain       String?  @unique
+  tagline      String?
+  supportEmail String?
+  createdAt    DateTime @default(now())
 
   users      User[]
   categories Category[]

@@ -1,8 +1,11 @@
+import { useSelector } from "react-redux";
+import { selectStore } from "../store/catalogSlice";
+
 const reasons = [
   {
     icon: "bi-box-seam",
-    title: "Audio and wearables in one place",
-    text: "Headphones, earbuds, speakers and smart watches from the brands people ask for.",
+    title: "A small, chosen range",
+    text: "We list the products people ask for instead of everything there is.",
   },
   {
     icon: "bi-tag",
@@ -17,14 +20,12 @@ const reasons = [
 ];
 
 const AboutPage = () => {
+  const store = useSelector(selectStore);
+
   return (
     <div className="page about">
-      <h1 className="section-title">About Shoppy</h1>
-      <p className="about-lead">
-        Shoppy is an online store for headphones, earbuds, speakers and smart
-        watches. We keep the range small, show honest prices and make ordering
-        simple.
-      </p>
+      <h1 className="section-title">About {store.name}</h1>
+      {store.tagline && <p className="about-lead">{store.tagline}</p>}
 
       <div className="about-reasons">
         {reasons.map((reason) => (

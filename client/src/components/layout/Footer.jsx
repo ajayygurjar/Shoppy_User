@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import { selectStore } from "../../store/catalogSlice";
 
 const Footer = () => {
+  const store = useSelector(selectStore);
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -16,18 +19,18 @@ const Footer = () => {
     <footer className="footer">
       <div className="footer-columns">
         <div className="footer-brand">
-          <h3>Shoppy</h3>
-          <p>
-            Headphones, earbuds, speakers and smart watches, delivered to your
-            door.
-          </p>
+          <h3>{store.name}</h3>
+          {store.tagline && <p>{store.tagline}</p>}
         </div>
 
-        <div>
-          <h4>Contact</h4>
-          <p>support@shoppy.com</p>
-          <p>+123-456-7890</p>
-        </div>
+        {store.supportEmail && (
+          <div>
+            <h4>Contact</h4>
+            <p>
+              <a href={`mailto:${store.supportEmail}`}>{store.supportEmail}</a>
+            </p>
+          </div>
+        )}
 
         <div>
           <h4>Pages</h4>
@@ -67,7 +70,7 @@ const Footer = () => {
       </div>
 
       <p className="footer-legal">
-        &copy; {new Date().getFullYear()} Shoppy. All rights reserved.
+        &copy; {new Date().getFullYear()} {store.name}. All rights reserved.
       </p>
     </footer>
   );
