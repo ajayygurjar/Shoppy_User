@@ -1,45 +1,47 @@
+import { lazy, Suspense, useEffect } from "react";
+import { useDispatch } from "react-redux";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import { Suspense, lazy } from "react";
-import RootLayout from "./components/Layout/RootLayout";
-import Loader from "./components/UI/Loader";
+import RootLayout from "./components/layout/RootLayout";
+import Loader from "./components/ui/Loader";
+import { restoreSession } from "./store/authSlice";
+import { fetchCategories } from "./store/catalogSlice";
 
+const HomePage = lazy(() => import("./pages/HomePage"));
+const ProductsPage = lazy(() => import("./pages/ProductsPage"));
+const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
+const CategoryPage = lazy(() => import("./pages/CategoryPage"));
+const SearchPage = lazy(() => import("./pages/SearchPage"));
+const OrdersPage = lazy(() => import("./pages/OrdersPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
 
-
-const Home = lazy(() => import("./components/Home/Home"));
-const ProductPage = lazy(() => import("./components/Product/ProductPage"));
-const ProductDetailPage = lazy(() => import("./components/Product/ProductDetailPage"));
-const CategoryPage = lazy(() => import("./components/Category/CategoryPage"));
-const Auth = lazy(() => import("./components/Auth/Auth"));
-const OrdersPage = lazy(() => import("./components/Pages/OrdersPage"));
-const AboutPage = lazy(() => import("./components/Pages/AboutPage"));
-const SearchResults = lazy(() => import("./components/Pages/SearchResult"));
-import CartPersistence from "./components/Cart/CartPersistence";
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <RootLayout />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: "products", element: <ProductsPage /> },
+      { path: "product/:id", element: <ProductDetailPage /> },
+      { path: "category/:slug", element: <CategoryPage /> },
+      { path: "search", element: <SearchPage /> },
+      { path: "orders", element: <OrdersPage /> },
+      { path: "about", element: <AboutPage /> },
+    ],
+  },
+]);
 
 function App() {
-  const router = createBrowserRouter([
-    {
-      path: "/",
-      element: <RootLayout />,
-      children: [
-        { path: "/", element: <Home /> },
-        { path: "/auth", element: <Auth /> },
-        { path: "/about", element: <AboutPage /> },
-        { path: "/orders", element: <OrdersPage /> },
-        { path: "/product", element: <ProductPage /> },
-        { path: "/product/:id", element: <ProductDetailPage /> },
-        { path: "category/:categoryName", element: <CategoryPage /> },
-        { path: "/search", element: <SearchResults /> },
-      ],
-    },
-  ]);
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(restoreSession());
+    dispatch(fetchCategories());
+  }, [dispatch]);
 
   return (
-    <>
-      <CartPersistence />
-      <Suspense fallback={<Loader text="Loading page..." />}>
+    <Suspense fallback={<Loader />}>
       <RouterProvider router={router} />
-      </Suspense>
-    </>
+    </Suspense>
   );
 }
 

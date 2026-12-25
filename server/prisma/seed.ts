@@ -9,6 +9,8 @@ const prisma = new PrismaClient({ adapter });
 
 async function main() {
   // start clean so the seed can be run again and again
+  // orders point at products and users, so they have to go first
+  await prisma.order.deleteMany({ where: { store: { slug: 'shoppy' } } });
   await prisma.store.deleteMany({ where: { slug: 'shoppy' } });
 
   const store = await prisma.store.create({

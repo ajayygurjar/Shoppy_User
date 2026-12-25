@@ -1,166 +1,77 @@
-# Shoppy - E-commerce Application
+# Shoppy
 
-A modern, responsive e-commerce web application built with React, Redux, and Firebase. Shop for various products with a seamless user experience featuring cart management, user authentication, and order tracking.
+An online store for headphones, earbuds, speakers and smart watches.
+One codebase can serve more than one store, each with its own products,
+customers and orders.
 
-## 🚀 Features
+## What is inside
 
-### Core Features
-- **Product Catalog**: Browse products with categories and detailed product pages
-- **Search Functionality**: Search products by name or category
-- **Shopping Cart**: Add, remove, and manage cart items with persistent storage
-- **User Authentication**: Sign up, login, and profile management
-- **Order Management**: Place orders and track order history
-- **Responsive Design**: Mobile-first design with Bootstrap integration
+| Folder | What it is |
+| --- | --- |
+| `client/` | The storefront. React, Redux Toolkit, React Router, Vite. |
+| `server/` | The API. NestJS, TypeScript, Prisma, PostgreSQL. |
+| `docker-compose.yml` | PostgreSQL for local development. |
 
-### User Features
-- **Guest Shopping**: Shop without registration with local storage cart
-- **User Profiles**: Manage personal information and addresses
-- **Order Tracking**: View order history and cancel orders
-- **Product Categories**: Browse products by categories with carousel display
-- **Product Search**: Real-time search with results page
-- **Payment Options**: Cash on Delivery (COD) and Online Payment support
+## Run it locally
 
-### Technical Features
-- **State Management**: Redux Toolkit for efficient state handling
-- **Data Persistence**: Firebase Realtime Database integration
-- **Lazy Loading**: Code splitting with React.lazy for better performance
-- **Responsive UI**: Bootstrap components with custom styling
-- **Image Optimization**: Lazy loading images with zoom functionality
+You need Node.js 22 or newer and Docker.
 
-## 🛠️ Tech Stack
+```bash
+# 1. database
+docker compose up -d
 
-- **Frontend**: React 19.1.0, React Router DOM
-- **State Management**: Redux Toolkit, React Redux
-- **UI Framework**: Bootstrap 5.3.6, React Bootstrap
-- **HTTP Client**: Axios
-- **Database**: Firebase Realtime Database
-- **Authentication**: Firebase Authentication
-- **Icons**: Bootstrap Icons, React Icons
-- **Carousel**: Swiper.js
-- **Build Tool**: Vite
-- **Styling**: CSS Modules, Bootstrap
+# 2. api, runs on http://localhost:4100
+cd server
+cp .env.example .env        # then fill in JWT_SECRET
+npm install
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+npm run start:dev
 
-## 📦 Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/ajayygurjar/Shoppy_User
-   cd shoppy
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Environment Setup**
-   Create a `.env` file in the root directory:
-   ```env
-   VITE_API_KEY=your_firebase_api_key
-   ```
-
-4. **Start development server**
-   ```bash
-   npm run dev
-   ```
-
-5. **Build for production**
-   ```bash
-   npm run build
-   ```
-
-## 🔧 Configuration
-
-### Firebase Setup
-1. Create a Firebase project at [Firebase Console](https://console.firebase.google.com/)
-2. Enable Authentication and Realtime Database
-3. Copy your Firebase API key to the `.env` file
-4. Configure Firebase Realtime Database rules for your application
-
-
-## 📁 Project Structure
-
-```
-src/
-├── components/
-│   ├── Auth/              # Authentication components
-│   ├── Cart/              # Shopping cart components
-│   ├── Category/          # Category-related components
-│   ├── Home/              # Home page components
-│   ├── Layout/            # Layout components (Header, Footer)
-│   ├── Pages/             # Static pages (About, Orders, Search)
-│   └── Product/           # Product-related components
-├── hooks/                 # Custom React hooks
-├── store/                 # Redux store and slices
-├── App.jsx               # Main App component
-└── main.jsx              # Application entry point
+# 3. storefront, runs on http://localhost:5173
+cd client
+npm install
+npm run dev
 ```
 
-## 🎯 Usage
+The storefront sends every `/api` request to the server through the Vite
+dev proxy, so there is nothing to configure for local work. To point it at
+another server, set `VITE_API_URL` in `client/.env`.
 
-### For Users
-1. **Browse Products**: Visit the home page to see featured products and categories
-2. **Search**: Use the search bar to find specific products
-3. **Shopping**: Add products to cart and proceed to checkout
-4. **Account**: Create an account for order tracking and profile management
-5. **Orders**: View order history and manage orders from the Orders page
+The seed adds demo products and two demo logins. They are listed in
+`server/README.md` together with all the API routes.
 
-### For Developers
-1. **Adding Products**: Add products to Firebase Realtime Database under `/products`
-2. **Categories**: Manage categories under `/categories`
-3. **Styling**: Customize styles in component CSS files and CSS modules
-4. **State Management**: Use Redux slices for state management
-5. **API Integration**: Extend API calls in component files and custom hooks
+## How the storefront works
 
-## 🔐 Authentication
+- Products, categories, search and paging all come from the API.
+- A guest keeps the cart in the browser. After login it is moved to the
+  account, so it follows the user to other devices.
+- Login keeps a short lived access token in memory and a refresh token in
+  an httpOnly cookie. A page reload asks the server for a new access token.
+- Prices and totals shown at checkout come from the server. The browser
+  never sends a price.
+- Placing an order sends an `Idempotency-Key`, so a double click cannot
+  create two orders.
 
-The application uses Firebase Authentication with the following features:
-- Email/Password authentication
-- User session persistence
-- Profile management
-- Protected routes for authenticated users
+## Client folders
 
-## 🛒 Cart Management
+```
+client/src
+  api/         axios client, token refresh
+  store/       redux slices: auth, cart, catalog
+  hooks/       data loading hooks
+  components/  layout, product, cart, auth, ui
+  pages/       one file per route
+  styles/      theme, layout, components, pages
+  utils/       price, date and colour helpers
+```
 
-- **Guest Users**: Cart data stored in localStorage
-- **Authenticated Users**: Cart data synced with Firebase
-- **Persistence**: Cart state maintained across browser sessions
-- **Real-time Updates**: Automatic cart calculations and updates
+## Tests
 
-## 📱 Responsive Design
+```bash
+cd server
+npm run test:e2e
+```
 
-The application is fully responsive with:
-- Mobile-first approach
-- Bootstrap breakpoints
-- Optimized for all screen sizes
-- Touch-friendly interface
-
-## 🚦 Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run lint` - Run ESLint
-- `npm run preview` - Preview production build
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 🙏 Acknowledgments
-
-- React team for the amazing framework
-- Bootstrap team for the UI components
-- Firebase team for the backend services
-- Swiper.js for the carousel functionality
-
-## 📞 Support
-
-For support, email ajay1651@gmail.com or create an issue in the repository.
-
----
-
-**Built with ❤️ using React and Firebase**
+The tests need the database from `docker compose up -d`.
