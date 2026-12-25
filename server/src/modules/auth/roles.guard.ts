@@ -23,9 +23,13 @@ export class RolesGuard implements CanActivate {
     }
 
     const user = context.switchToHttp().getRequest<Request>().user;
-    if (!user || !allowedRoles.includes(user.role)) {
+    if (!user) {
       throw new ForbiddenException('You are not allowed to do this');
     }
-    return true;
+    // a super admin can do everything a store admin can, in any store
+    if (user.role === 'SUPER_ADMIN' || allowedRoles.includes(user.role)) {
+      return true;
+    }
+    throw new ForbiddenException('You are not allowed to do this');
   }
 }

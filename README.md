@@ -54,6 +54,19 @@ The seed adds demo products and two demo logins. They are listed in
 - Placing an order sends an `Idempotency-Key`, so a double click cannot
   create two orders.
 
+## Store admin
+
+Admins use the same login form as customers. An account with the store
+admin role is taken to `/admin` after login, where it can:
+
+- add, edit and delete products
+- add, edit and delete categories
+- see every order of the store and move it forward: placed, processing,
+  shipped, delivered, or cancel it
+
+The role is checked on the server for every request. The check in the
+browser only decides which pages to show.
+
 ## Client folders
 
 ```
@@ -63,6 +76,7 @@ client/src
   hooks/       data loading hooks
   components/  layout, product, cart, auth, ui
   pages/       one file per route
+  admin/       store admin pages
   styles/      theme, layout, components, pages
   utils/       price, date and colour helpers
 ```

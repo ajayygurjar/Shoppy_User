@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import api, { getErrorMessage } from "../api/client";
 
-// Loads products page by page. Call loadMore() to add the next page.
+// Loads products page by page. Call loadMore() to add the next page
+// and reload() to start again from the first page.
 // filters can hold { category, search, limit }
 const useProductList = (filters) => {
   const [items, setItems] = useState([]);
@@ -43,6 +44,7 @@ const useProductList = (filters) => {
     error,
     hasMore: Boolean(nextCursor),
     loadMore: () => loadPage(nextCursor),
+    reload: () => loadPage(undefined),
   };
 };
 

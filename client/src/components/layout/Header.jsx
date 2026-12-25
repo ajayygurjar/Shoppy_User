@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { openAccountModal, openAuthModal } from "../../store/authSlice";
 import { openCart, selectCartCount } from "../../store/cartSlice";
+import { isAdmin } from "../../utils/roles";
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -39,6 +40,7 @@ const Header = () => {
       <nav className="header-nav">
         <NavLink to="/about">About</NavLink>
         {user && <NavLink to="/orders">Orders</NavLink>}
+        {isAdmin(user) && <NavLink to="/admin">Admin</NavLink>}
 
         <button
           type="button"

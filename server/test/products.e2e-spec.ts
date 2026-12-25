@@ -15,6 +15,7 @@ describe('products and categories', () => {
 
   let adminToken: string;
   let customerToken: string;
+  let superAdminToken: string;
   let categoryId: string;
   let productId: string;
 
@@ -40,6 +41,17 @@ describe('products and categories', () => {
 
     adminToken = (await tokens.issue(admin.id)).accessToken;
     customerToken = (await tokens.issue(customer.id)).accessToken;
+
+    // the super admin account lives in store A but works in every store
+    const superAdmin = await prisma.user.create({
+      data: {
+        storeId: a.id,
+        email: 'super@a.test',
+        passwordHash: 'x',
+        role: 'SUPER_ADMIN',
+      },
+    });
+    superAdminToken = (await tokens.issue(superAdmin.id)).accessToken;
   });
 
   afterAll(async () => {
@@ -209,5 +221,24 @@ describe('products and categories', () => {
       .get(`/products/${productId}`)
       .set('x-store', storeA)
       .expect(404);
+  });
+
+  it('lets a super admin manage a store that is not their own', async () => {
+    const res = await api()
+      .post('/categories')
+      .set('x-store', storeB)
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({ name: 'Speakers', imageUrl: 'https://example.com/s.jpg' })
+      .expect(201);
+    expect(res.body.slug).toBe('speakers');
+  });
+
+  it('still keeps a store admin out of other stores', () => {
+    return api()
+      .post('/categories')
+      .set('x-store', storeB)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Cables', imageUrl: 'https://example.com/c.jpg' })
+      .expect(403);
   });
 });

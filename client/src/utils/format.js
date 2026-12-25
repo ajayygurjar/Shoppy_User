@@ -1,12 +1,20 @@
-const rupees = new Intl.NumberFormat("en-IN", {
+const wholeRupees = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
   maximumFractionDigits: 0,
 });
 
-// the api sends prices in paise
+const rupeesAndPaise = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 2,
+});
+
+// The api sends prices in paise.
+// 699900 -> ₹6,999 and 999950 -> ₹9,999.50
 export function formatPrice(paise) {
-  return rupees.format(paise / 100);
+  const formatter = paise % 100 === 0 ? wholeRupees : rupeesAndPaise;
+  return formatter.format(paise / 100);
 }
 
 export function formatDate(value) {

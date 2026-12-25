@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { clearAuthError, closeAuthModal, signIn } from "../../store/authSlice";
+import { isAdmin } from "../../utils/roles";
 
 // One form for both logging in and creating an account.
 // Customers and store admins use the same form.
 const AuthModal = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { isAuthModalOpen, isLoading, error } = useSelector((state) => state.auth);
 
   const [mode, setMode] = useState("login");
@@ -26,6 +29,8 @@ const AuthModal = () => {
     const result = await dispatch(signIn({ mode, email, password, name: name || undefined }));
     if (signIn.fulfilled.match(result)) {
       setPassword("");
+      // customers stay where they are, admins go to the admin area
+      if (isAdmin(result.payload)) navigate("/admin");
     }
   };
 

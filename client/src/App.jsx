@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import RootLayout from "./components/layout/RootLayout";
 import Loader from "./components/ui/Loader";
 import { restoreSession } from "./store/authSlice";
@@ -14,6 +14,12 @@ const SearchPage = lazy(() => import("./pages/SearchPage"));
 const OrdersPage = lazy(() => import("./pages/OrdersPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 
+// the admin pages are loaded only when an admin opens them
+const AdminLayout = lazy(() => import("./admin/AdminLayout"));
+const AdminProductsPage = lazy(() => import("./admin/AdminProductsPage"));
+const AdminCategoriesPage = lazy(() => import("./admin/AdminCategoriesPage"));
+const AdminOrdersPage = lazy(() => import("./admin/AdminOrdersPage"));
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -26,6 +32,16 @@ const router = createBrowserRouter([
       { path: "search", element: <SearchPage /> },
       { path: "orders", element: <OrdersPage /> },
       { path: "about", element: <AboutPage /> },
+      {
+        path: "admin",
+        element: <AdminLayout />,
+        children: [
+          { index: true, element: <Navigate to="products" replace /> },
+          { path: "products", element: <AdminProductsPage /> },
+          { path: "categories", element: <AdminCategoriesPage /> },
+          { path: "orders", element: <AdminOrdersPage /> },
+        ],
+      },
     ],
   },
 ]);
