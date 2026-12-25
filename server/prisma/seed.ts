@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { PasswordHasher } from '@nestjs/authentication';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { categories, products } from './seed-data.js';
 
@@ -35,6 +36,27 @@ async function main() {
       },
     });
   }
+
+  // demo logins for local development only
+  const hasher = new PasswordHasher();
+  await prisma.user.createMany({
+    data: [
+      {
+        storeId: store.id,
+        email: 'admin@shoppy.test',
+        name: 'Store Admin',
+        role: 'STORE_ADMIN',
+        passwordHash: await hasher.hash('admin12345'),
+      },
+      {
+        storeId: store.id,
+        email: 'customer@shoppy.test',
+        name: 'Demo Customer',
+        role: 'CUSTOMER',
+        passwordHash: await hasher.hash('customer12345'),
+      },
+    ],
+  });
 
   console.log(
     `seeded store "${store.name}" with ${categories.length} categories and ${products.length} products`,

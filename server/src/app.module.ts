@@ -1,13 +1,42 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import {
+  AuthenticationGuard,
+  AuthenticationModule,
+} from '@nestjs/authentication';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { RolesGuard } from './modules/auth/roles.guard.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { StoreGuard } from './modules/stores/store.guard.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    AuthenticationModule.forRootAsync({
+      // we register the guard ourselves below so the order is clear
+      globalGuard: false,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        accessToken: {
+          key: config.getOrThrow<string>('JWT_SECRET'),
+          ttl: '15m',
+        },
+      }),
+    }),
     PrismaModule,
+    AuthModule,
     HealthModule,
+  ],
+  providers: [
+    // guards run top to bottom on every request:
+    // 1. who is the user (401 unless the route is @Public)
+    // 2. which store is this, and does the user belong to it
+    // 3. does the user have the role the route asks for
+    { provide: APP_GUARD, useExisting: AuthenticationGuard },
+    { provide: APP_GUARD, useClass: StoreGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })
 export class AppModule {}
