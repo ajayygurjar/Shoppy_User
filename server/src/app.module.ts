@@ -5,6 +5,7 @@ import {
   AuthenticationGuard,
   AuthenticationModule,
 } from '@nestjs/authentication';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AddressesModule } from './modules/addresses/addresses.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
@@ -29,6 +30,18 @@ import { StoreGuard } from './modules/stores/store.guard.js';
           key: config.getOrThrow<string>('JWT_SECRET'),
           ttl: '15m',
         },
+      }),
+    }),
+    // used on the login routes only, to slow down password guessing
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        throttlers: [
+          {
+            ttl: 60_000,
+            limit: Number(config.get('AUTH_RATE_LIMIT', 10)),
+          },
+        ],
       }),
     }),
     PrismaModule,

@@ -11,7 +11,17 @@ export class AddressesService {
   }
 
   create(userId: string, dto: CreateAddressDto) {
-    return this.prisma.address.create({ data: { ...dto, userId } });
+    return this.prisma.address.create({
+      data: {
+        userId,
+        line1: dto.line1,
+        line2: dto.line2,
+        city: dto.city,
+        state: dto.state,
+        pincode: dto.pincode,
+        phone: dto.phone,
+      },
+    });
   }
 
   async remove(userId: string, id: string) {

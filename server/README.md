@@ -60,6 +60,25 @@ Demo logins created by the seed (local development only):
 | customer@shoppy.test | customer12345 | Shoppy | customer |
 | admin@soundly.test | admin12345 | Soundly | store admin |
 
+## API docs
+
+With the server running, open http://localhost:4100/api/docs to see every
+route, what it expects and what it returns. You can log in there and try
+the routes from the page.
+
+## Security notes
+
+- Passwords are hashed with scrypt.
+- The access token lasts 15 minutes. The refresh token sits in an httpOnly
+  cookie and is swapped for a new one on every use.
+- Refresh tokens are kept in Postgres as SHA-256 hashes, so a restart does
+  not log anyone out. Using an old token again logs that login out
+  everywhere, because it means the token was probably stolen.
+- Register, login and refresh allow `AUTH_RATE_LIMIT` tries per minute
+  from one address (10 by default) and answer 429 after that.
+- Behind a proxy or load balancer set `TRUST_PROXY=1`, so the limit counts
+  the visitor and not the proxy.
+
 ## Products and categories
 
 | Route | Who | What it does |

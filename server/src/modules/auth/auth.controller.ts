@@ -7,8 +7,10 @@ import {
   Req,
   Res,
   UnauthorizedException,
+  UseGuards,
 } from '@nestjs/common';
 import { CurrentUser, Public, TokenService } from '@nestjs/authentication';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import type { Store } from '../../generated/prisma/client.js';
 import { CurrentStore } from '../stores/current-store.decorator.js';
@@ -27,7 +29,9 @@ export class AuthController {
     private readonly tokens: TokenService,
   ) {}
 
+  // register, login and refresh allow a few tries a minute from one address
   @Public()
+  @UseGuards(ThrottlerGuard)
   @Post('register')
   async register(
     @CurrentStore() store: Store,
@@ -39,6 +43,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(ThrottlerGuard)
   @Post('login')
   @HttpCode(200)
   async login(
@@ -51,6 +56,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(ThrottlerGuard)
   @Post('refresh')
   @HttpCode(200)
   async refresh(

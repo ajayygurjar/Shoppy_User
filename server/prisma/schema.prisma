@@ -151,3 +151,28 @@ model OrderItem {
   order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id])
 }
+
+// Refresh tokens are kept here so a server restart does not log people out.
+// Only the SHA-256 of a token is stored, never the token itself.
+model RefreshToken {
+  id              String    @id
+  // every token that came from the same login shares one family
+  familyId        String
+  userId          String
+  createdAt       DateTime
+  expiresAt       DateTime
+  familyExpiresAt DateTime
+  usedAt          DateTime?
+  claims          Json?
+
+  @@index([familyId])
+  @@index([userId])
+  @@index([familyExpiresAt])
+}
+
+// A family lands here on logout, or when an old token is used again,
+// which means it was probably stolen.
+model RevokedTokenFamily {
+  familyId  String   @id
+  revokedAt DateTime @default(now())
+}

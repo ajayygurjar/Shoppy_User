@@ -59,7 +59,15 @@ export class ProductsService {
     await this.checkCategory(storeId, dto.categoryId);
 
     return this.prisma.product.create({
-      data: { ...dto, storeId },
+      data: {
+        storeId,
+        categoryId: dto.categoryId,
+        title: dto.title,
+        description: dto.description,
+        price: dto.price,
+        imageUrl: dto.imageUrl,
+        stock: dto.stock,
+      },
       include: withCategory,
     });
   }

@@ -106,3 +106,30 @@ describe('auth', () => {
       .expect(401);
   });
 });
+
+describe('login rate limit', () => {
+  let app: INestApplication<App>;
+
+  beforeAll(async () => {
+    process.env.AUTH_RATE_LIMIT = '3';
+    app = await createTestApp();
+  });
+
+  afterAll(async () => {
+    delete process.env.AUTH_RATE_LIMIT;
+    await app.close();
+  });
+
+  it('stops login tries after the limit', async () => {
+    const tryLogin = () =>
+      request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: 'nobody@shoppy.test', password: 'wrong-password' });
+
+    for (let i = 0; i < 3; i++) {
+      await tryLogin().expect(401);
+    }
+    const blocked = await tryLogin().expect(429);
+    expect(blocked.headers['retry-after']).toBeDefined();
+  });
+});

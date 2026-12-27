@@ -94,7 +94,14 @@ client/src
 
 ```bash
 cd server
-npm run test:e2e
+npm test            # unit tests
+npm run test:e2e    # api tests against the database
+npm run lint
 ```
 
 The tests need the database from `docker compose up -d`.
+
+GitHub Actions runs lint, build and all tests for the server and the
+client on every push. The steps are in `.github/workflows/ci.yml`.
+
+The API docs are at http://localhost:4100/api/docs when the server runs.
