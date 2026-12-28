@@ -163,6 +163,7 @@ describe('products and categories', () => {
       .expect(200);
     expect(first.body.items).toHaveLength(1);
     expect(first.body.nextCursor).toBeTruthy();
+    expect(first.body.total).toBeGreaterThan(1);
 
     const second = await api()
       .get(`/products?limit=1&cursor=${first.body.nextCursor}`)

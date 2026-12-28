@@ -43,7 +43,8 @@
   display: flex;
   align-items: center;
   gap: 32px;
-  padding: 20px var(--page-padding);
+  height: 88px;
+  padding: 0 var(--page-padding);
   border-bottom: 1px solid var(--line);
   background: var(--ground);
   position: sticky;
@@ -195,6 +196,8 @@
   .header {
     flex-wrap: wrap;
     gap: 16px;
+    height: auto;
+    padding: 16px var(--page-padding);
     position: static;
   }
 

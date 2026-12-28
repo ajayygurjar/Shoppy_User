@@ -95,6 +95,8 @@
 /* product detail */
 
 .breadcrumb-line {
+  /* the page has 40px on top, the breadcrumb sits 28px under the header */
+  margin-top: -12px;
   margin-bottom: 28px;
   font-size: 14px;
   color: var(--ink-soft);

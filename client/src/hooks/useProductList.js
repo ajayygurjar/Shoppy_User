@@ -7,6 +7,7 @@ import api, { getErrorMessage } from "../api/client";
 const useProductList = (filters) => {
   const [items, setItems] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -23,6 +24,7 @@ const useProductList = (filters) => {
           cursor ? [...current, ...response.data.items] : response.data.items
         );
         setNextCursor(response.data.nextCursor);
+        setTotal(response.data.total);
       } catch (err) {
         setError(getErrorMessage(err));
       } finally {
@@ -40,6 +42,7 @@ const useProductList = (filters) => {
 
   return {
     items,
+    total,
     loading,
     error,
     hasMore: Boolean(nextCursor),

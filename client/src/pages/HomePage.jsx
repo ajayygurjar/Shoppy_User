@@ -1,29 +1,34 @@
 import { useSelector } from "react-redux";
-import { Link } from "react-router-dom";
 import CategoryTile from "../components/product/CategoryTile";
 import FeaturedProduct from "../components/product/FeaturedProduct";
-import ProductCard from "../components/product/ProductCard";
+import ProductList from "../components/product/ProductList";
 import Loader from "../components/ui/Loader";
 import Message from "../components/ui/Message";
-import useFetch from "../hooks/useFetch";
+import useProductList from "../hooks/useProductList";
 import { getTintClass } from "../utils/tints";
 
 const FEATURED_COUNT = 5;
 
 const HomePage = () => {
   const categories = useSelector((state) => state.catalog.categories);
-  const { data, loading, error } = useFetch("/products", { limit: 8 });
+  const list = useProductList({ limit: 8 });
+  const products = list.items;
 
-  if (loading) return <Loader />;
-  if (error) {
+  if (list.error) {
     return (
       <div className="page">
-        <Message title="The store could not be loaded" text={error} />
+        <Message title="The store could not be loaded" text={list.error} />
       </div>
     );
   }
-
-  const products = data.items;
+  if (products.length === 0) {
+    if (list.loading) return <Loader />;
+    return (
+      <div className="page">
+        <Message title="This store has no products yet" />
+      </div>
+    );
+  }
 
   return (
     <div className="page">
@@ -46,16 +51,12 @@ const HomePage = () => {
 
       <section className="section">
         <div className="section-head">
-          <h2 className="section-title">New in store</h2>
-          <Link to="/products" className="button button-secondary">
-            Show all products
-          </Link>
+          <h2 className="section-title">All products</h2>
+          <span className="text-soft">
+            Showing {products.length} of {list.total}
+          </span>
         </div>
-        <div className="product-grid">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <ProductList list={list} />
       </section>
     </div>
   );

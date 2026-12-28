@@ -21,15 +21,20 @@ export class ProductsService {
   async findAll(storeId: string, query: ListProductsDto) {
     const limit = query.limit ?? DEFAULT_PAGE_SIZE;
 
+    const where = {
+      storeId,
+      category: query.category ? { slug: query.category } : undefined,
+      title: query.search
+        ? { contains: query.search, mode: 'insensitive' as const }
+        : undefined,
+    };
+
+    // total is the number of products that match, on all pages together
+    const total = await this.prisma.product.count({ where });
+
     // ask for one extra row, if it comes back there is another page
     const rows = await this.prisma.product.findMany({
-      where: {
-        storeId,
-        category: query.category ? { slug: query.category } : undefined,
-        title: query.search
-          ? { contains: query.search, mode: 'insensitive' }
-          : undefined,
-      },
+      where,
       include: withCategory,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
@@ -41,7 +46,7 @@ export class ProductsService {
     const items = hasMore ? rows.slice(0, limit) : rows;
     const nextCursor = hasMore ? items[items.length - 1].id : null;
 
-    return { items, nextCursor };
+    return { items, nextCursor, total };
   }
 
   async findOne(storeId: string, id: string) {
