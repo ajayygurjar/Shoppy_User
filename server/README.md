@@ -154,3 +154,23 @@ platform owner (super admin) can work in every store.
 
 The seed makes two stores. In development Shoppy is on
 http://localhost:5173 and Soundly is on http://soundly.localhost:5173.
+
+## Deploy
+
+The `Dockerfile` builds an image that runs the API in production mode. On
+start it applies any new database migrations and then starts the server.
+
+```bash
+docker build -t shoppy-api .
+docker run -p 4100:4100 \
+  -e DATABASE_URL=postgresql://user:password@host:5432/shoppy \
+  -e JWT_SECRET=your-32-byte-secret \
+  -e CLIENT_URL=https://your-shop.example.com \
+  -e TRUST_PROXY=1 \
+  shoppy-api
+```
+
+Serve the client and the API from the same web address, with the client
+host passing `/api` on to this server. The login cookie is only sent to
+the same site, and the web address is how the server knows which store
+to show.
